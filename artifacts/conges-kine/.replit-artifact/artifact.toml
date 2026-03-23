@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Gestion des Congés - Kinésithérapeutes"
+version = "1.0.0"
+id = "artifacts/conges-kine"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24833
+
+[services.development]
+run = "pnpm --filter @workspace/conges-kine run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/conges-kine", "run", "build" ]
+publicDir = "artifacts/conges-kine/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24833"
+BASE_PATH = "/"

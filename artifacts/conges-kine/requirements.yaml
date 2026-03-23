@@ -1,0 +1,15 @@
+packages:
+  "date-fns": "For comprehensive calendar and date range manipulation"
+  "framer-motion": "For smooth layout transitions and dialog animations"
+  "clsx": "For conditional tailwind class merging"
+  "tailwind-merge": "For resolving tailwind class conflicts"
+
+images:
+  - path: "artifacts/conges-kine/public/images/medical-bg.png"
+    description: "Subtle, clean abstract background with soft light blue and teal medical geometric shapes, lots of whitespace, high key lighting"
+    aspect_ratio: "16:9"
+
+notes:
+  - The app assumes standard TanStack query usage.
+  - Generates contiguous leave ranges from clicked individual dates to satisfy API expectations.
+  - Orval-generated hooks are wrapped to add cache invalidation.
