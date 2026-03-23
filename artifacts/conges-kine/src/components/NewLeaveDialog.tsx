@@ -2,8 +2,21 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLeaveMutations } from '@/hooks/use-leave-api';
 import { useApp } from '@/context/AppContext';
-import { groupDatesIntoRanges } from '@/lib/utils';
 import { X, CalendarPlus } from 'lucide-react';
+import { parseISO, format } from 'date-fns';
+
+function countBusinessDays(startDateStr: string, endDateStr: string): number {
+  const start = parseISO(startDateStr);
+  const end = parseISO(endDateStr);
+  let count = 0;
+  const cur = new Date(start);
+  while (cur <= end) {
+    const day = cur.getDay();
+    if (day !== 0 && day !== 6) count++;
+    cur.setDate(cur.getDate() + 1);
+  }
+  return count;
+}
 
 interface NewLeaveDialogProps {
   selectedDates: Set<string>;
@@ -19,30 +32,30 @@ export function NewLeaveDialog({ selectedDates, onClose, onClear }: NewLeaveDial
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const datesArray = Array.from(selectedDates).sort();
+  // One single request from first to last selected day
+  const startDate = datesArray[0];
+  const endDate = datesArray[datesArray.length - 1];
+  const businessDays = startDate && endDate ? countBusinessDays(startDate, endDate) : 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedEmployee) return;
+    if (!selectedEmployee || !startDate || !endDate) return;
     setIsSubmitting(true);
     
     try {
-      const ranges = groupDatesIntoRanges(datesArray);
-      // Submit a request for each contiguous block of selected days
-      await Promise.all(ranges.map(range =>
-        createLeave.mutateAsync({
-          data: {
-            employeeId: selectedEmployee.id,
-            leaveType: type as any,
-            startDate: range.startDate,
-            endDate: range.endDate,
-            reason: reason || undefined
-          }
-        })
-      ));
+      await createLeave.mutateAsync({
+        data: {
+          employeeId: selectedEmployee.id,
+          leaveType: type as any,
+          startDate,
+          endDate,
+          reason: reason || undefined
+        }
+      });
       onClear();
       onClose();
     } catch (err) {
-      console.error("Failed to create leaves", err);
+      console.error("Failed to create leave", err);
     } finally {
       setIsSubmitting(false);
     }
@@ -69,8 +82,13 @@ export function NewLeaveDialog({ selectedDates, onClose, onClear }: NewLeaveDial
         </div>
         
         <form onSubmit={handleSubmit} className="p-6">
-          <div className="mb-6 bg-primary/5 border border-primary/10 rounded-2xl p-4 text-primary font-medium text-center">
-            Vous avez sélectionné <span className="font-bold text-lg">{selectedDates.size}</span> jour(s)
+          <div className="mb-6 bg-primary/5 border border-primary/10 rounded-2xl p-4 text-primary font-medium text-center space-y-1">
+            <div>
+              Du <span className="font-bold">{startDate ? format(parseISO(startDate), 'dd/MM/yyyy') : '—'}</span> au <span className="font-bold">{endDate ? format(parseISO(endDate), 'dd/MM/yyyy') : '—'}</span>
+            </div>
+            <div className="text-sm text-primary/70">
+              <span className="font-bold text-lg text-primary">{businessDays}</span> jour(s) ouvré(s)
+            </div>
           </div>
 
           <div className="space-y-5">

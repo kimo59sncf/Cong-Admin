@@ -90,24 +90,27 @@ export function LeaveCalendar({ leaves, selectedDates, onToggleDate }: LeaveCale
           const isSelected = selectedDates.has(dateStr);
           const leave = getLeaveForDate(day);
           const isCurrentMonth = isSameMonth(day, currentDate);
+          const dayOfWeek = day.getDay(); // 0=Sunday, 6=Saturday
+          const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+          const isDisabled = isWeekend || (!!leave && leave.status !== 'rejected');
           
           return (
             <button
               key={dateStr}
-              onClick={() => onToggleDate(dateStr)}
-              disabled={!!leave && leave.status !== 'rejected'} // Prevent selecting existing valid leaves
+              onClick={() => !isDisabled && onToggleDate(dateStr)}
+              disabled={isDisabled}
               className={cn(
                 "h-12 sm:h-14 w-full rounded-xl sm:rounded-2xl flex flex-col items-center justify-center relative transition-all duration-200 border border-transparent",
                 !isCurrentMonth && "opacity-40",
-                isToday(day) && !isSelected && !leave && "bg-slate-100 font-bold text-primary border-slate-200",
-                isSelected && "bg-primary text-white font-bold shadow-md shadow-primary/25 ring-2 ring-primary ring-offset-2 scale-95",
-                !isSelected && !leave && "hover:bg-slate-50 hover:border-slate-200 text-slate-700",
-                leave && !isSelected && getLeaveColorClass(leave.status),
-                leave && leave.status !== 'rejected' && "cursor-not-allowed"
+                isWeekend && "bg-slate-50 text-slate-300 cursor-not-allowed",
+                !isWeekend && isToday(day) && !isSelected && !leave && "bg-slate-100 font-bold text-primary border-slate-200",
+                !isWeekend && isSelected && "bg-primary text-white font-bold shadow-md shadow-primary/25 ring-2 ring-primary ring-offset-2 scale-95",
+                !isWeekend && !isSelected && !leave && "hover:bg-slate-50 hover:border-slate-200 text-slate-700",
+                !isWeekend && leave && !isSelected && getLeaveColorClass(leave.status),
+                !isWeekend && leave && leave.status !== 'rejected' && "cursor-not-allowed"
               )}
             >
               <span className="z-10">{format(day, 'd')}</span>
-              {/* If it's a leave, we can add a subtle visual indicator */}
             </button>
           );
         })}
