@@ -5,7 +5,7 @@ import { useLeaveMutations } from '@/hooks/use-leave-api';
 import { LeaveCalendar } from '@/components/LeaveCalendar';
 import { LeaveBadge } from '@/components/LeaveBadge';
 import { NewLeaveDialog } from '@/components/NewLeaveDialog';
-import { CalendarDays, CalendarCheck, Clock, HeartPulse, Trash2, CheckCircle } from 'lucide-react';
+import { CalendarDays, CalendarCheck, Clock, HeartPulse, Trash2, CheckCircle, X } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { AnimatePresence, motion } from 'framer-motion';
 
