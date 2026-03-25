@@ -1,0 +1,72 @@
+{
+  "name": "leave-manager",
+  "version": "1.0.0",
+  "description": "Application de gestion des congés",
+  "main": "dist/main.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8",
+    "typescript": "~5.9.2"
+  },
+  "build": {
+    "appId": "com.leave-manager.app",
+    "productName": "Leave Manager",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "../artifacts/api-server/dist",
+        "to": "server",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../artifacts/conges-kine/dist/public",
+        "to": "app",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../artifacts/api-server/node_modules",
+        "to": "server/node_modules",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../artifacts/api-server/data.db",
+        "to": "data.db"
+      }
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": ["x64"]
+        }
+      ],
+      "sign": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Leave Manager"
+    },
+    "portable": {
+      "artifactName": "Leave-Manager-Portable.exe"
+    }
+  }
+}

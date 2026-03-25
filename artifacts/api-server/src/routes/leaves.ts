@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, leavesTable, employeesTable } from "@workspace/db";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, gte, lte, sql } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -29,10 +29,10 @@ router.get("/leaves", async (req, res) => {
       conditions.push(eq(leavesTable.status, status as any));
     }
     if (year) {
-      conditions.push(sql`EXTRACT(YEAR FROM ${leavesTable.startDate}::date) = ${parseInt(year as string, 10)}`);
+      conditions.push(sql`strftime('%Y', ${leavesTable.startDate}) = ${year.toString()}`);
     }
     if (month) {
-      conditions.push(sql`EXTRACT(MONTH FROM ${leavesTable.startDate}::date) = ${parseInt(month as string, 10)}`);
+      conditions.push(sql`strftime('%m', ${leavesTable.startDate}) = ${month.toString().padStart(2, '0')}`);
     }
 
     const leaves = await db
@@ -188,12 +188,12 @@ router.get("/leave-balance/:employeeId", async (req, res) => {
       .where(
         and(
           eq(leavesTable.employeeId, employeeId),
-          sql`EXTRACT(YEAR FROM ${leavesTable.startDate}::date) = ${year}`
+          sql`strftime('%Y', ${leavesTable.startDate}) = ${year.toString()}`
         )
       );
 
     const approvedLeaves = leaves.filter(l => l.status === "approved");
-    const pendingLeaves = leaves.filter(l => l.status === "pending");
+    const pendingLeaves = leaves.filter(l => l.status === "pending" || l.status === "proposed");
 
     const usedDays = approvedLeaves.reduce((sum, l) => sum + l.totalDays, 0);
     const pendingDays = pendingLeaves.reduce((sum, l) => sum + l.totalDays, 0);

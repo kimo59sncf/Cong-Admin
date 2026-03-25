@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { useListLeaves } from '@workspace/api-client-react';
 import { LeaveBadge } from '@/components/LeaveBadge';
 import { AdminActionDialog } from '@/components/AdminActionDialog';
+import { NewEmployeeDialog } from '@/components/NewEmployeeDialog';
 import { format, parseISO } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { AnimatePresence } from 'framer-motion';
+import { UserPlus } from 'lucide-react';
 import type { LeaveRequest } from '@workspace/api-client-react';
 
 export default function AdminView() {
-  const { data: leaves = [], isLoading } = useListLeaves();
+  const { data, isLoading } = useListLeaves();
+  const leaves = Array.isArray(data) ? data : [];
   const [actionLeave, setActionLeave] = useState<LeaveRequest | null>(null);
+  const [showNewEmployeeDialog, setShowNewEmployeeDialog] = useState(false);
 
   const sortedLeaves = [...leaves].sort((a, b) => {
     // Pending first
@@ -21,9 +25,18 @@ export default function AdminView() {
 
   return (
     <div className="py-6">
-      <div className="mb-10">
-        <h1 className="text-3xl font-display font-bold text-slate-800">Espace Administration</h1>
-        <p className="text-slate-500 mt-2 text-lg">Gérez les demandes de congés de vos collaborateurs</p>
+      <div className="mb-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-display font-bold text-slate-800">Espace Administration</h1>
+          <p className="text-slate-500 mt-2 text-lg">Gérez les demandes de congés de vos collaborateurs</p>
+        </div>
+        <button
+          onClick={() => setShowNewEmployeeDialog(true)}
+          className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all"
+        >
+          <UserPlus className="w-5 h-5" />
+          Ajouter un employé
+        </button>
       </div>
 
       <div className="bg-white/80 backdrop-blur-xl rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
@@ -89,6 +102,9 @@ export default function AdminView() {
       <AnimatePresence>
         {actionLeave && (
           <AdminActionDialog leave={actionLeave} onClose={() => setActionLeave(null)} />
+        )}
+        {showNewEmployeeDialog && (
+          <NewEmployeeDialog onClose={() => setShowNewEmployeeDialog(false)} />
         )}
       </AnimatePresence>
     </div>
